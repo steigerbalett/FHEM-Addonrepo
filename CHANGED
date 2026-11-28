@@ -1,3 +1,4 @@
+ - 2026-11-28: FhemNative websocket modules removed (ran FHEM commands without login, also from foreign web pages)
  - 2026-03-30: JeeLink_LacrosseGateway Firmwareupdate
  - 2024-04-15: Romove special somfy.pm
  - 2024-01-05: Ralf9 SignalduinoAdv
