@@ -23,9 +23,13 @@
 #     along with fhem.  If not, see <http://www.gnu.org/licenses/>.
 #
 #
-# Version: 0.0.6
+# Version: 0.0.7
 #
 # Version History
+#
+# - 0.0.7 - 06.12.2026
+# The 2 s pause between queued button presses uses an InternalTimer instead of
+# BlockingCall (BlockingCall forked the whole FHEM process for every press).
 #
 # - 0.0.6 - 05.10.2017
 # Fixed a bug related to BlockingCall
@@ -466,13 +470,16 @@ sub GarageDoorSingleButton_PressTriggerRun($) {
 
     my ( $hash ) = @_;
 
-    if(!exists($hash->{helper}{RUNNING_PID_PRESS}) && $hash->{helper}{PRESS_QUEUE} > 0) {
-
-        $hash->{helper}{RUNNING_PID_PRESS} = BlockingCall("GarageDoorSingleButton_PressRun", $hash->{NAME},
-            "GarageDoorSingleButton_PressDone", 300,
-            "GarageDoorSingleButton_PressAborted", $hash);
+    if(!exists($hash->{helper}{PRESS_TIMER}) && $hash->{helper}{PRESS_QUEUE} > 0) {
 
         my $name = $hash->{NAME};
+        Log3 $name, 3, "[GarageDoorSingleButton] Init run".$hash->{helper}{PRESS_QUEUE};
+
+        # Own timer argument, so RemoveInternalTimer($hash) elsewhere in the
+        # module does not drop the pause between two presses.
+        $hash->{helper}{PRESS_TIMER} = { hash => $hash };
+        InternalTimer(gettimeofday()+2, "GarageDoorSingleButton_PressDone", $hash->{helper}{PRESS_TIMER}, 0);
+
         my $buttonTriggerCommand = AttrVal( $name, "buttonTriggerCommand", "on-for-timer 1" );
 
         fhem("set ".$hash->{BUTTON_DEVICE}." ".$buttonTriggerCommand);
@@ -491,35 +498,13 @@ sub GarageDoorSingleButton_PressTriggerRun($) {
 
 
 ###################################
-sub GarageDoorSingleButton_PressRun($){
-
-    my ($name) = @_;
-    my $hash = $defs{$name};
-
-    Log3 $name, 3, "[GarageDoorSingleButton] Init run".$hash->{helper}{PRESS_QUEUE}; 
-
-    sleep 2;
-
-    return $name;
-}
-
-###################################
 sub GarageDoorSingleButton_PressDone($){
 
-    my ($name) = @_;
-    my $hash = $defs{$name};
+    my ($timer) = @_;
+    my $hash = $timer->{hash};
 
-    delete($hash->{helper}{RUNNING_PID_PRESS});
+    delete($hash->{helper}{PRESS_TIMER});
     GarageDoorSingleButton_PressTriggerRun($hash);
-    
-}
-
-##########################################
-sub GarageDoorSingleButton_PressAborted($)
-{
-    my ($hash) = @_;
-    Log3 $hash->{NAME}, 4, "[GarageDoorSingleButton] Press queue aborted";
-    delete($hash->{helper}{RUNNING_PID_PRESS});
 
     return undef;
 }
@@ -599,7 +584,8 @@ sub GarageDoorSingleButton_Undefine($$) {
     my ( $hash, $name ) = @_;
 
     RemoveInternalTimer($hash);
-    BlockingKill($hash->{helper}{RUNNING_PID_PRESS}) if (defined($hash->{helper}{RUNNING_PID_PRESS}));
+    RemoveInternalTimer($hash->{helper}{PRESS_TIMER}) if (defined($hash->{helper}{PRESS_TIMER}));
+    delete($hash->{helper}{PRESS_TIMER});
 
     return undef;
 }

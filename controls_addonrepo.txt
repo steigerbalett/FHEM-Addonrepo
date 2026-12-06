@@ -8,4 +8,4 @@ UPD 2020-06-28_13:10:11 41786 FHEM/HMConfig_AskSinPPCustom.pm
 DEL FHEM/00_websocket.pm
 DEL FHEM/10_websocket_fhem.pm
 DEL FHEM/10_websocket_json.pm
-UPD 2019-08-10_14:45:00 21482 FHEM/98_GarageDoorSingleButton.pm
+UPD 2026-12-06_21:00:00 21378 FHEM/98_GarageDoorSingleButton.pm

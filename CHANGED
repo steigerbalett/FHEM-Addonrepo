@@ -1,3 +1,4 @@
+ - 2026-12-06: GarageDoorSingleButton 0.0.7: pause between button presses without forking FHEM (InternalTimer instead of BlockingCall)
  - 2026-11-28: FhemNative websocket modules removed (ran FHEM commands without login, also from foreign web pages)
  - 2026-03-30: JeeLink_LacrosseGateway Firmwareupdate
  - 2024-04-15: Romove special somfy.pm
