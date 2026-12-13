@@ -1,0 +1,9 @@
+# gitleaks: the default rules plus exceptions for this repository
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "98_vitoconnect.pm (deleted 2019): public client id/secret of the ViCare app from the FHEM module, not a personal secret"
+commits = ["6f5f227eca0ecec78710d990c0966ac3459e5bcf"]
+paths = ['''FHEM/98_vitoconnect\.pm''']
+condition = "AND"
